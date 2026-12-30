@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Fixed a syntax error when importing the DAX parser on Python 3.9 through 3.11 (#6).
+
 ## [0.1.5] - 2026-01-31
 
 ### Added

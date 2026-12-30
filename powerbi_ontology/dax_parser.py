@@ -154,11 +154,12 @@ class DAXParser:
             
             parsed_condition = self._parse_condition(condition)
             if parsed_condition:
+                true_label = true_value.replace('"', "")
                 rule = BusinessRule(
                     name=f"{measure_name}_Condition",
                     condition=parsed_condition,
-                    action=f"classify_as_{true_value.replace('\"', '').replace(' ', '_').lower()}",
-                    classification=true_value.replace('"', '').strip(),
+                    action=f"classify_as_{true_label.replace(' ', '_').lower()}",
+                    classification=true_label.strip(),
                     description=f"IF condition: {parsed_condition} then {true_value} else {false_value}",
                     entity=self._normalize_entity_name(self._extract_entity_from_condition(condition))
                 )
@@ -176,11 +177,13 @@ class DAXParser:
             for case_condition, case_value in cases:
                 parsed_condition = self._parse_condition(case_condition)
                 if parsed_condition:
+                    case_label = case_value.replace('"', "")
+                    case_slug = case_label.replace(" ", "_")
                     rule = BusinessRule(
-                        name=f"{measure_name}_Switch_{case_value.replace('\"', '').replace(' ', '_')}",
+                        name=f"{measure_name}_Switch_{case_slug}",
                         condition=parsed_condition,
-                        action=f"classify_as_{case_value.replace('\"', '').replace(' ', '_').lower()}",
-                        classification=case_value.replace('"', '').strip(),
+                        action=f"classify_as_{case_slug.lower()}",
+                        classification=case_label.strip(),
                         description=f"SWITCH case: {parsed_condition} -> {case_value}",
                         entity=self._normalize_entity_name(self._extract_entity_from_condition(case_condition))
                     )

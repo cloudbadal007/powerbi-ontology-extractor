@@ -75,6 +75,25 @@ class TestDAXParser:
         assert parsed.measure_type == "TIME_INTELLIGENCE"
         assert "TOTALYTD" in parsed.dax_formula
     
+    def test_if_classification_label(self) -> None:
+        """Keep the original label for display and normalize only the action."""
+        formula = 'IF(Score > 50, "Needs Review", "OK")'
+        rules = DAXParser().extract_business_logic("Status", formula)
+        assert [(r.name, r.action, r.classification) for r in rules] == [
+            ("Status_Condition", "classify_as_needs_review", "Needs Review"),
+        ]
+
+    def test_switch_classification_labels(self) -> None:
+        """Preserve each case's capitalization in the rule name and display label."""
+        formula = (
+            'SWITCH(TRUE(), Score > 80, "Very High", Score > 50, "Needs Review", "Low")'
+        )
+        rules = DAXParser().extract_business_logic("Status", formula)
+        assert [(r.name, r.action, r.classification) for r in rules] == [
+            ("Status_Switch_Very_High", "classify_as_very_high", "Very High"),
+            ("Status_Switch_Needs_Review", "classify_as_needs_review", "Needs Review"),
+        ]
+
     def test_extract_business_logic_simple_condition(self):
         """Test extracting business logic from simple condition."""
         parser = DAXParser()
